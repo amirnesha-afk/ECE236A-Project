@@ -30,6 +30,11 @@ class MyDecentralized:
             self.adjust_labels = True
             forward_map = {0: 0, 3: 1, 4: 2}
             trainY = np.vectorize(forward_map.get)(trainY)
+        elif np.array_equal(unique_vals, np.array([0,1,2])):
+            # 3 becomes 1, 4 becomes 2
+            self.adjust_labels = False
+            forward_map = {0: 0, 1: 1, 2: 2}
+            trainY = np.vectorize(forward_map.get)(trainY)
 
         # Decision variables
         W = cp.Variable((K, M))   # weight
@@ -73,6 +78,9 @@ class MyDecentralized:
         predY = np.argmax(testX @ self.W.T + self.b, axis=1)
         if self.adjust_labels:
             backward_map = {0: 0, 1: 3, 2: 4}
+            predY = np.vectorize(backward_map.get)(predY)
+        else:
+            backward_map = {0: 0, 1: 1, 2: 2}
             predY = np.vectorize(backward_map.get)(predY)
         return predY
 
